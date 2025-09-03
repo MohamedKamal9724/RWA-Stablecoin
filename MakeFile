@@ -1,0 +1,72 @@
+# Makefile for the Whitelist Token Project
+# Author: Mohamed Kamal
+
+# --- Configuration ---
+# Use 'forge' as the default command
+FORGE := forge
+
+# --- Primary Targets ---
+
+.PHONY: all
+all: build test ## Build the contracts and run all tests
+
+.PHONY: install
+install: ## Install required libraries (OpenZeppelin, Forge-Std)
+	@echo "Foundry: Installing dependencies..."
+	@$(FORGE) install openzeppelin/openzeppelin-contracts
+	@$(FORGE) install foundry-rs/forge-std
+	@echo "Done."
+
+.PHONY: update
+update: ## Update all dependencies to their latest versions
+	@echo "Foundry: Updating dependencies..."
+	@$(FORGE) update
+	@echo "Done."
+
+.PHONY: build
+build: ## Compile all smart contracts in the project
+	@echo "Foundry: Compiling contracts..."
+	@$(FORGE) build
+
+.PHONY: clean
+clean: ## Clean the project's build artifacts and cache
+	@echo "Foundry: Cleaning project..."
+	@$(FORGE) clean
+
+.PHONY: test
+test: ## Run the test suite
+	@echo "Foundry: Running tests..."
+	@$(FORGE) test
+
+.PHONY: test-v
+test-v: ## Run the test suite with verbose output (vvv)
+	@echo "Foundry: Running verbose tests..."
+	@$(FORGE) test -vvv
+
+.PHONY: snapshot
+snapshot: ## Generate a gas snapshot for the tests
+	@echo "Foundry: Generating gas snapshot..."
+	@$(FORGE) snapshot
+
+.PHONY: format
+format: ## Format the Solidity code using forge fmt
+	@echo "Foundry: Formatting code..."
+	@$(FORGE) fmt
+
+# --- Deployment ---
+# Example for Sepolia. You can copy this for other networks.
+# Requires SEPOLIA_RPC_URL, PRIVATE_KEY, and ETHERSCAN_API_KEY to be set in your .env file
+# or exported in your shell environment.
+.PHONY: deploy-sepolia
+deploy-sepolia:
+	@echo "Foundry: Deploying to Sepolia testnet..."
+	@$(FORGE) script script/Deploy.s.sol:Deploy --rpc-url $(SEPOLIA_RPC_URL) --broadcast --verify -vvvv
+
+# --- Help ---
+
+.PHONY: help
+help: ## Display this help message
+	@echo "Usage: make [target]"
+	@echo ""
+	@echo "Targets:"
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-20s\033[0m %s\n", $$1, $$2}'
